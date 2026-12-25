@@ -128,8 +128,8 @@ table { border-collapse: collapse; }
   height: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--pad);
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
-.brand { display: flex; align-items: baseline; gap: 10px; line-height: 1; }
-.brand__mark { font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: .04em; color: var(--text-primary); }
+.brand { display: flex; align-items: center; gap: 12px; line-height: 1; }
+.brand__logo { display: block; width: 128px; height: auto; flex: none; }
 .brand__sub { font-size: 9.5px; letter-spacing: .22em; color: var(--text-secondary); text-transform: uppercase; }
 
 .site-nav { display: flex; align-items: center; gap: 28px; }
@@ -179,7 +179,7 @@ table { border-collapse: collapse; }
   .mobile-menu .site-nav__cta { display: inline-flex; }
 }
 @media (max-width: 640px) {
-  .brand__mark { font-size: 26px; }
+  .brand__logo { width: 100px; }
   .brand__sub { display: none; }
   .site-header__actions { gap: 10px; }
 }
@@ -423,7 +423,7 @@ table { border-collapse: collapse; }
 /* ---------- 푸터 ---------- */
 .site-footer { border-top: 1px solid var(--line-hairline); padding: 56px 0 36px; }
 .site-footer__grid { display: grid; grid-template-columns: 6fr 3fr 3fr; gap: 40px; }
-.site-footer__brand .brand__mark { font-size: 26px; }
+.site-footer__logo { display: block; width: 200px; height: auto; }
 .site-footer__brand p { margin-top: 14px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.8; max-width: 360px; }
 .site-footer h4 { font-size: 11px; letter-spacing: .14em; color: var(--text-muted); text-transform: uppercase; font-weight: 500; }
 .site-footer ul { margin-top: 14px; display: grid; gap: 8px; font-size: 13.5px; color: var(--text-secondary); }
@@ -505,8 +505,8 @@ table { border-collapse: collapse; }
   display: flex; flex-direction: column; padding: 26px 0 20px;
 }
 .admin-side__brand { padding: 0 24px 22px; border-bottom: 1px solid var(--line-hairline); }
-.admin-side__brand .brand__mark { font-size: 26px; }
-.admin-side__brand .brand__sub { display: block; margin-top: 6px; }
+.admin-side__logo { display: block; width: 112px; height: auto; }
+.admin-side__brand .brand__sub { display: block; margin-top: 8px; }
 .admin-side__label { padding: 22px 24px 8px; font-size: 10.5px; letter-spacing: .16em; color: var(--text-muted); text-transform: uppercase; }
 .admin-nav { display: flex; flex-direction: column; }
 .admin-nav button {
