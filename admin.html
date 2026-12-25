@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NBN 관리자 대시보드 — 리뉴얼 시안(데모)</title>
+  <meta name="description" content="NBN 뉴뷰티넥서스 리뉴얼 시안 관리자 대시보드 — 상담·게시판·협업 파트너·업종/서비스·팝업 관리 (localStorage 데모)">
+  <meta name="theme-color" content="#F8F6F2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-admin">
+  <a class="skip-link" href="#adminMain">본문으로 건너뛰기</a>
+
+  <div class="admin-shell">
+    <!-- ============ 사이드바 ============ -->
+    <aside class="admin-side" aria-label="관리자 사이드바">
+      <div class="admin-side__brand">
+        <span class="brand__mark">NBN</span>
+        <span class="brand__sub">ADMIN · 리뉴얼 시안(데모)</span>
+      </div>
+      <p class="admin-side__label">Management</p>
+      <nav class="admin-nav" id="adminNav" role="tablist" aria-label="관리자 메뉴">
+        <button type="button" role="tab" data-view="dashboard" aria-selected="true">대시보드</button>
+        <button type="button" role="tab" data-view="inquiries" aria-selected="false">상담 신청 관리 <span class="count" id="navInquiries">0</span></button>
+        <button type="button" role="tab" data-view="posts" aria-selected="false">게시판 <span class="count" id="navPosts">0</span></button>
+        <button type="button" role="tab" data-view="partners" aria-selected="false">협업 파트너 <span class="count" id="navPartners">0</span></button>
+        <button type="button" role="tab" data-view="industries" aria-selected="false">업종 / 서비스 <span class="count" id="navIndustries">0</span></button>
+        <button type="button" role="tab" data-view="popups" aria-selected="false">팝업 설정 <span class="count" id="navPopups">0</span></button>
+      </nav>
+      <div class="admin-side__foot">
+        <a href="index.html">← 공개 사이트 바로가기</a>
+        <button class="btn btn--quiet btn--small" id="resetBtn" type="button">샘플 데이터로 초기화</button>
+      </div>
+    </aside>
+
+    <!-- ============ 메인 ============ -->
+    <main class="admin-main" id="adminMain">
+      <div class="admin-top">
+        <div>
+          <h1 id="adminTitle">관리자 대시보드</h1>
+          <p class="disclaimer">리뉴얼 시안(데모) · 관리자 변경 사항은 현재 브라우저에만 저장되며 외부 서버로 전송되지 않습니다. (저장 키: nbn_db_v1 · localStorage)</p>
+        </div>
+        <div class="admin-top__actions">
+          <a class="btn btn--ghost btn--small" href="index.html" target="_blank" rel="noopener">공개 페이지 열기 ↗</a>
+          <button class="btn btn--quiet btn--small" id="resetBtnTop" type="button">초기화</button>
+        </div>
+      </div>
+
+      <!-- 대시보드 -->
+      <section class="admin-view is-active" data-view-panel="dashboard" aria-label="대시보드">
+        <div class="kpi" id="kpiBar">
+          <div class="kpi__cell"><div class="kpi__num" id="kpiPending">0</div><div class="kpi__label">상담 대기</div><div class="kpi__hint">상태 ‘신규’</div></div>
+          <div class="kpi__cell"><div class="kpi__num" id="kpiPosts">0</div><div class="kpi__label">게시물 / 포트폴리오</div><div class="kpi__hint">포트폴리오·공지·인사이트</div></div>
+          <div class="kpi__cell"><div class="kpi__num" id="kpiPopups">0</div><div class="kpi__label">활성 팝업</div><div class="kpi__hint">ON + 기간 내</div></div>
+          <div class="kpi__cell"><div class="kpi__num" id="kpiPartners">0</div><div class="kpi__label">협업 파트너</div><div class="kpi__hint">노출 중</div></div>
+          <div class="kpi__cell"><div class="kpi__num" id="kpiIndustries">0</div><div class="kpi__label">업종</div><div class="kpi__hint">노출 중</div></div>
+        </div>
+
+        <div class="admin-cols">
+          <div>
+            <div class="admin-panel">
+              <h3>최근 상담 신청</h3>
+              <ul class="mini-list" id="dashInquiries"></ul>
+            </div>
+            <div class="admin-panel">
+              <h3>최근 게시물</h3>
+              <ul class="mini-list" id="dashPosts"></ul>
+            </div>
+          </div>
+          <div>
+            <div class="admin-panel">
+              <h3>팝업 현황</h3>
+              <div id="dashPopups"></div>
+            </div>
+            <div class="admin-panel">
+              <h3>업종 현황</h3>
+              <ul class="mini-list" id="dashIndustries"></ul>
+            </div>
+            <div class="admin-panel">
+              <h3>이 데모에 대해</h3>
+              <p class="note">공개 페이지(index.html)와 이 관리자 페이지는 같은 브라우저의 <code>localStorage</code>(키 <code>nbn_db_v1</code>)를 함께 씁니다. 여기서 저장한 내용은 새로고침하거나 공개 페이지를 다시 열면 바로 반영됩니다. 외부 서버·실제 데이터베이스로는 전송되지 않습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 상담 신청 관리 -->
+      <section class="admin-view" data-view-panel="inquiries" aria-label="상담 신청 관리">
+        <div class="admin-view__head">
+          <div>
+            <h2>상담 신청 관리</h2>
+            <p>공개 페이지 상담 폼으로 접수된 신청입니다. 상태를 바꾸면 바로 저장됩니다.</p>
+          </div>
+          <label class="field" for="inquiryFilter" style="min-width:160px;">
+            <span>상태 필터</span>
+            <select id="inquiryFilter">
+              <option value="all">전체</option>
+              <option value="신규">신규</option>
+              <option value="연락중">연락중</option>
+              <option value="완료">완료</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="inquiryTable">
+            <thead>
+              <tr>
+                <th>접수일</th><th>성함</th><th>연락처</th><th>관심 서비스</th><th>관심 업종</th><th>상태</th><th style="text-align:right">관리</th>
+              </tr>
+            </thead>
+            <tbody id="inquiryTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 게시판 -->
+      <section class="admin-view" data-view-panel="posts" aria-label="게시판 관리">
+        <div class="admin-view__head">
+          <div>
+            <h2>게시판 관리</h2>
+            <p>포트폴리오·공지·인사이트 글을 작성·수정·삭제합니다. 공개 페이지 목록과 상세 모달에 바로 반영됩니다.</p>
+          </div>
+          <button class="btn btn--solid btn--small" type="button" data-action="post-new">+ 새 글 작성</button>
+        </div>
+        <div class="card-list" id="postAdminList"></div>
+      </section>
+
+      <!-- 협업 파트너 -->
+      <section class="admin-view" data-view-panel="partners" aria-label="협업 파트너 관리">
+        <div class="admin-view__head">
+          <div>
+            <h2>협업 파트너</h2>
+            <p>파트너를 추가·수정·삭제합니다. 노출 중인 파트너는 공개 페이지 협업 파트너 섹션에 바로 반영됩니다.</p>
+          </div>
+          <button class="btn btn--solid btn--small" type="button" data-action="partner-new">+ 새 파트너</button>
+        </div>
+        <div class="card-list" id="partnerAdminList"></div>
+      </section>
+
+      <!-- 업종 / 서비스 -->
+      <section class="admin-view" data-view-panel="industries" aria-label="업종 및 서비스 관리">
+        <div class="admin-view__head">
+          <div>
+            <h2>업종 관리</h2>
+            <p>새 업종을 추가하면 공개 페이지의 업종 필터·소개 카드·상담 폼 드롭다운에 바로 반영됩니다.</p>
+          </div>
+          <button class="btn btn--solid btn--small" type="button" data-action="industry-new">+ 새 업종 추가</button>
+        </div>
+        <div class="card-list" id="industryAdminList"></div>
+
+        <div class="admin-view__head" style="margin-top:48px;">
+          <div>
+            <h2>7대 콘텐츠 사업 (서비스)</h2>
+            <p>창업·재창업·폐업·수출·수입·샵인샵·뷰티프랜차이즈 — 공개 페이지 서비스 목록과 상담 폼에 반영됩니다.</p>
+          </div>
+          <button class="btn btn--solid btn--small" type="button" data-action="service-new">+ 서비스 추가</button>
+        </div>
+        <div class="card-list" id="serviceAdminList"></div>
+      </section>
+
+      <!-- 팝업 -->
+      <section class="admin-view" data-view-panel="popups" aria-label="팝업 관리">
+        <div class="admin-view__head">
+          <div>
+            <h2>팝업 설정</h2>
+            <p>ON/OFF 토글, 제목·본문·기간·링크를 수정합니다. 공개 페이지를 열면 바로 반영됩니다.</p>
+          </div>
+          <button class="btn btn--solid btn--small" type="button" data-action="popup-new">+ 새 팝업</button>
+        </div>
+        <div class="card-list" id="popupAdminList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 공용 모달 -->
+  <div class="admin-modal-layer" id="adminModalLayer" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <button class="modal__close" type="button" id="adminModalClose" aria-label="닫기">×</button>
+      <h2 class="admin-modal__title" id="adminModalTitle"></h2>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="shared-data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+    var esc = NBN.escapeHTML;
+
+    var db = NBN.load();
+    var view = 'dashboard';
+    var inquiryFilter = 'all';
+
+    var VIEW_TITLES = {
+      dashboard: '관리자 대시보드',
+      inquiries: '상담 신청 관리',
+      posts: '게시판 관리',
+      partners: '협업 파트너',
+      industries: '업종 / 서비스 관리',
+      popups: '팝업 설정'
+    };
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = $('#toast');
+      el.textContent = msg;
+      el.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('is-show'); }, 3000);
+    }
+
+    function persist() {
+      var ok = NBN.save(db);
+      if (!ok) {
+        toast('저장에 실패했습니다. 브라우저 저장 공간을 확인해 주세요.');
+        db = NBN.load();
+        renderAll();
+      }
+      return ok;
+    }
+    function requireTrim(form, names) {
+      for (var i = 0; i < names.length; i++) {
+        var el = form.elements[names[i]];
+        if (el && typeof el.value === 'string' && !el.value.trim()) {
+          flagInvalid(el, '필수 항목입니다. 공백만 입력할 수 없어요.');
+          return false;
+        }
+      }
+      return true;
+    }
+    function flagInvalid(el, msg) {
+      if (!el) return;
+      el.setCustomValidity(msg);
+      el.reportValidity();
+      var clear = function () { el.setCustomValidity(''); el.removeEventListener('input', clear); el.removeEventListener('change', clear); };
+      el.addEventListener('input', clear); el.addEventListener('change', clear);
+    }
+
+    function industryById(id) { return db.industries.filter(function (i) { return i.id === id; })[0]; }
+    function industryName(id) { var f = industryById(id); return f ? f.name : ''; }
+
+    function fmtDateTime(v) {
+      if (!v) return '';
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return String(v);
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    /* ---------- 화면 전환 ---------- */
+    function switchView(next) {
+      view = next;
+      $$('#adminNav [data-view]').forEach(function (b) {
+        b.setAttribute('aria-selected', b.getAttribute('data-view') === next ? 'true' : 'false');
+      });
+      $$('[data-view-panel]').forEach(function (p) {
+        p.classList.toggle('is-active', p.getAttribute('data-view-panel') === next);
+      });
+      $('#adminTitle').textContent = VIEW_TITLES[next] || '관리자 대시보드';
+      window.scrollTo({ top: 0 });
+    }
+    $('#adminNav').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-view]');
+      if (b) switchView(b.getAttribute('data-view'));
+    });
+    $('#adminNav').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var btns = $$('#adminNav [data-view]');
+      var idx = btns.indexOf(document.activeElement);
+      if (idx === -1) return;
+      e.preventDefault();
+      var next = btns[(idx + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+      next.focus();
+      switchView(next.getAttribute('data-view'));
+    });
+
+    /* ---------- 대시보드 ---------- */
+    function isPopupActive(p) {
+      var t = NBN.todayLocal();
+      if (p.startDate && t < NBN.dateOnly(p.startDate)) return false;
+      if (p.endDate && t > NBN.dateOnly(p.endDate)) return false;
+      return true;
+    }
+    function renderDashboard() {
+      var pending = db.inquiries.filter(function (i) { return i.status === '신규'; }).length;
+      var activePopups = db.popups.filter(function (p) { return p.enabled && isPopupActive(p); }).length;
+      var activePartners = db.partners.filter(function (p) { return p.active !== false; }).length;
+      var activeIndustries = db.industries.filter(function (i) { return i.active !== false; }).length;
+
+      $('#kpiPending').textContent = pending;
+      $('#kpiPosts').textContent = db.posts.length;
+      $('#kpiPopups').textContent = activePopups;
+      $('#kpiPartners').textContent = activePartners;
+      $('#kpiIndustries').textContent = activeIndustries;
+
+      $('#navInquiries').textContent = pending;
+      $('#navPosts').textContent = db.posts.length;
+      $('#navPartners').textContent = db.partners.length;
+      $('#navIndustries').textContent = db.industries.length;
+      $('#navPopups').textContent = db.popups.length;
+
+      var inq = db.inquiries.slice().sort(function (a, b) { return NBN.ts(b.createdAt) - NBN.ts(a.createdAt); }).slice(0, 4);
+      $('#dashInquiries').innerHTML = inq.length ? inq.map(function (i) {
+        return '<li><span>' + esc(i.name) + ' <span class="muted">· ' + esc(i.service || '미정') + ' · ' + esc(i.industry || '미정') + '</span></span>' +
+          '<span><span class="badge" data-status="' + esc(i.status) + '">' + esc(i.status) + '</span> <span class="muted">' + esc(NBN.dateDot(i.createdAt)) + '</span></span></li>';
+      }).join('') : '<li><span class="muted">접수된 상담이 없습니다.</span></li>';
+
+      var posts = db.posts.slice().sort(function (a, b) { return NBN.ts(b.createdAt) - NBN.ts(a.createdAt); }).slice(0, 4);
+      $('#dashPosts').innerHTML = posts.length ? posts.map(function (p) {
+        return '<li><span>' + esc(p.title) + '</span><span class="muted">' + esc(p.category) + ' · ' + esc(NBN.dateDot(p.createdAt)) + '</span></li>';
+      }).join('') : '<li><span class="muted">등록된 게시물이 없습니다.</span></li>';
+
+      $('#dashPopups').innerHTML = db.popups.length ? db.popups.map(function (p) {
+        var on = p.enabled && isPopupActive(p);
+        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line-hairline);font-size:13px;">' +
+          '<span>' + esc(p.title) + '<span class="muted" style="display:block;font-size:12px;color:var(--text-muted)">' + esc(NBN.dateDot(p.startDate)) + ' — ' + esc(NBN.dateDot(p.endDate)) + '</span></span>' +
+          '<span class="badge" data-status="' + (on ? 'on' : 'off') + '">' + (on ? '노출 중' : (p.enabled ? '기간 외' : 'OFF')) + '</span></div>';
+      }).join('') : '<p class="note">등록된 팝업이 없습니다.</p>';
+
+      $('#dashIndustries').innerHTML = db.industries.length ? db.industries.map(function (it) {
+        return '<li><span>' + esc(it.name) + (it.enName ? ' <span class="muted">' + esc(it.enName) + '</span>' : '') + '</span>' +
+          '<span class="muted">' + (it.active !== false ? '노출' : '숨김') + '</span></li>';
+      }).join('') : '<li><span class="muted">등록된 업종이 없습니다.</span></li>';
+    }
+
+    /* ---------- 상담 신청 ---------- */
+    function renderInquiries() {
+      var list = db.inquiries.slice().sort(function (a, b) { return NBN.ts(b.createdAt) - NBN.ts(a.createdAt); });
+      if (inquiryFilter !== 'all') list = list.filter(function (i) { return i.status === inquiryFilter; });
+      var tbody = $('#inquiryTbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="table-empty">해당 상태의 상담 신청이 없습니다.</div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function (i) {
+        var opt = NBN.SERVICE_STATUS.map(function (s) {
+          return '<option value="' + s + '"' + (i.status === s ? ' selected' : '') + '>' + s + '</option>';
+        }).join('');
+        return '<tr data-id="' + esc(i.id) + '">' +
+          '<td>' + esc(fmtDateTime(i.createdAt)) + '</td>' +
+          '<td><strong>' + esc(i.name) + '</strong>' + (i.region ? '<span class="sub">' + esc(i.region) + '</span>' : '') + '</td>' +
+          '<td>' + esc(i.phone) + (i.email ? '<span class="sub">' + esc(i.email) + '</span>' : '') + '</td>' +
+          '<td>' + esc(i.service || '미정') + '</td>' +
+          '<td>' + esc(i.industry || '미정') + '</td>' +
+          '<td><select class="inline-select" data-action="inquiry-status" data-id="' + esc(i.id) + '" aria-label="' + esc(i.name) + ' 님 상담 상태">' + opt + '</select></td>' +
+          '<td class="actions"><button class="btn btn--quiet btn--small" type="button" data-action="inquiry-view" data-id="' + esc(i.id) + '">상세</button>' +
+          '<button class="btn btn--danger btn--small" type="button" data-action="inquiry-delete" data-id="' + esc(i.id) + '">삭제</button></td>' +
+          '</tr>';
+      }).join('');
+    }
+    $('#inquiryFilter').addEventListener('change', function (e) {
+      inquiryFilter = e.target.value;
+      renderInquiries();
+    });
+    function openInquiryDetail(id) {
+      var i = db.inquiries.filter(function (x) { return x.id === id; })[0];
+      if (!i) return;
+      var html = '<dl class="detail-list">' +
+        '<dt>접수일</dt><dd>' + esc(fmtDateTime(i.createdAt)) + '</dd>' +
+        '<dt>성함</dt><dd>' + esc(i.name) + '</dd>' +
+        '<dt>연락처</dt><dd>' + esc(i.phone) + '</dd>' +
+        '<dt>이메일</dt><dd>' + esc(i.email || '—') + '</dd>' +
+        '<dt>관심 서비스</dt><dd>' + esc(i.service || '미정') + '</dd>' +
+        '<dt>관심 업종</dt><dd>' + esc(i.industry || '미정') + '</dd>' +
+        '<dt>지역/준비</dt><dd>' + esc(i.region || '—') + '</dd>' +
+        '<dt>문의 내용</dt><dd>' + esc(i.message || '—') + '</dd>' +
+        '<dt>동의</dt><dd>' + (i.agree ? '동의함' : '미동의') + '</dd>' +
+        '<dt>상태</dt><dd><span class="badge" data-status="' + esc(i.status) + '">' + esc(i.status) + '</span></dd>' +
+        '<dt>접수번호</dt><dd>' + esc(i.id) + '</dd>' +
+        '</dl>';
+      openModal('상담 신청 상세', html);
+    }
+
+    /* ---------- 게시판 ---------- */
+    function renderPostAdmin() {
+      var list = db.posts.slice().sort(function (a, b) { return NBN.ts(b.createdAt) - NBN.ts(a.createdAt); });
+      var el = $('#postAdminList');
+      if (!list.length) { el.innerHTML = '<div class="table-empty">등록된 게시물이 없습니다. ‘+ 새 글 작성’으로 첫 글을 써 보세요.</div>'; return; }
+      el.innerHTML = list.map(function (p) {
+        var thumb = p.image ? '<img class="card-row__thumb" src="' + esc(p.image) + '" alt="" loading="lazy">' : '';
+        return '<div class="card-row" data-id="' + esc(p.id) + '">' +
+          '<div class="card-row__left">' + thumb +
+            '<div><div class="card-row__title">' + esc(p.title) + '</div>' +
+            '<div class="card-row__meta"><b>' + esc(p.category) + '</b> · ' + esc(NBN.dateDot(p.createdAt)) + (p.industryId ? ' · ' + esc(industryName(p.industryId)) : '') + ' · ' + esc(p.id) + '</div>' +
+            (p.summary ? '<div class="card-row__desc">' + esc(p.summary) + '</div>' : '') +
+            '</div></div>' +
+          '<div class="card-row__actions">' +
+            '<button class="btn btn--quiet btn--small" type="button" data-action="post-edit" data-id="' + esc(p.id) + '">수정</button>' +
+            '<button class="btn btn--danger btn--small" type="button" data-action="post-delete" data-id="' + esc(p.id) + '">삭제</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    function imageSelectHTML(selected) {
+      var opts = '<option value="">이미지 없음 (타이포 썸네일)</option>' + NBN.IMAGE_OPTIONS.map(function (o) {
+        return '<option value="' + esc(o.src) + '"' + (selected === o.src ? ' selected' : '') + '>' + esc(o.label) + '</option>';
+      }).join('');
+      return '<select name="image">' + opts + '</select>';
+    }
+    function industrySelectHTML(selected, withEmpty) {
+      var opts = (withEmpty ? '<option value="">연관 업종 없음</option>' : '') + db.industries.map(function (it) {
+        return '<option value="' + esc(it.id) + '"' + (selected === it.id ? ' selected' : '') + '>' + esc(it.name) + '</option>';
+      }).join('');
+      return '<select name="industryId">' + opts + '</select>';
+    }
+    function openPostForm(id) {
+      var p = id ? db.posts.filter(function (x) { return x.id === id; })[0] : null;
+      var isEdit = !!p;
+      p = p || { category: '포트폴리오', title: '', summary: '', content: '', tags: [], industryId: '', image: '' };
+      var catOpts = NBN.POST_CATEGORIES.map(function (c) {
+        return '<option value="' + c + '"' + (p.category === c ? ' selected' : '') + '>' + c + '</option>';
+      }).join('');
+      var html = '<form class="admin-form" data-form="post" data-id="' + esc(id || '') + '">' +
+        '<div class="form-row">' +
+          '<label class="field"><span>카테고리 *</span><select name="category" required>' + catOpts + '</select></label>' +
+          '<label class="field"><span>연관 업종</span>' + industrySelectHTML(p.industryId, true) + '</label>' +
+        '</div>' +
+        '<label class="field"><span>제목 *</span><input name="title" type="text" required value="' + esc(p.title) + '" placeholder="예: 성수동 20평 스칼프·에스테틱 리브랜딩 사례"></label>' +
+        '<label class="field"><span>요약</span><input name="summary" type="text" value="' + esc(p.summary) + '" placeholder="목록 카드에 보여질 한 줄 요약"></label>' +
+        '<label class="field"><span>본문 *</span><textarea name="content" rows="7" required placeholder="줄바꿈으로 문단을 나눌 수 있습니다.">' + esc(p.content) + '</textarea></label>' +
+        '<div class="form-row">' +
+          '<label class="field"><span>태그 (쉼표 구분)</span><input name="tags" type="text" value="' + esc((p.tags || []).join(', ')) + '" placeholder="예: 에스테틱, 재창업, 리브랜딩"></label>' +
+          '<label class="field"><span>대표 이미지</span>' + imageSelectHTML(p.image || '') + '</label>' +
+        '</div>' +
+        '<div class="admin-form__foot">' +
+          '<button class="btn btn--quiet btn--small" type="button" data-action="modal-close">취소</button>' +
+          '<button class="btn btn--solid btn--small" type="submit">' + (isEdit ? '수정 저장' : '게시글 등록') + '</button>' +
+        '</div></form>';
+      openModal(isEdit ? '게시글 수정' : '새 글 작성', html);
+    }
+
+    /* ---------- 협업 파트너 ---------- */
+    function renderPartnerAdmin() {
+      var el = $('#partnerAdminList');
+      if (!db.partners.length) { el.innerHTML = '<div class="table-empty">등록된 협업 파트너가 없습니다.</div>'; return; }
+      el.innerHTML = db.partners.map(function (p) {
+        return '<div class="card-row" data-id="' + esc(p.id) + '">' +
+          '<div>' +
+            '<div class="card-row__title">' + esc(p.name) + '</div>' +
+            '<div class="card-row__meta"><b>' + esc(industryName(p.industryId) || '업종 미지정') + '</b> · ' + esc(p.service || '서비스 미지정') + (p.since ? ' · Since ' + esc(p.since) : '') + '</div>' +
+            (p.summary ? '<div class="card-row__desc">' + esc(p.summary) + '</div>' : '') +
+          '</div>' +
+          '<div class="card-row__actions">' +
+            '<label class="switch" title="공개 페이지 노출"><input type="checkbox" data-action="partner-active" data-id="' + esc(p.id) + '"' + (p.active !== false ? ' checked' : '') + '><span class="switch__track"></span><span>노출</span></label>' +
+            '<button class="btn btn--quiet btn--small" type="button" data-action="partner-edit" data-id="' + esc(p.id) + '">수정</button>' +
+            '<button class="btn btn--danger btn--small" type="button" data-action="partner-delete" data-id="' + esc(p.id) + '">삭제</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    function openPartnerForm(id) {
+      var p = id ? db.partners.filter(function (x) { return x.id === id; })[0] : null;
+      var isEdit = !!p;
+      p = p || { name: '', industryId: (db.industries[0] || {}).id || '', service: (db.services[0] || {}).name || '', summary: '', since: '', active: true };
+      var indOpts = db.industries.map(function (it) {
+        return '<option value="' + esc(it.id) + '"' + (p.industryId === it.id ? ' selected' : '') + '>' + esc(it.name) + '</option>';
+      }).join('');
+      var svcOpts = db.services.map(function (s) {
+        return '<option value="' + esc(s.name) + '"' + (p.service === s.name ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+      }).join('');
+      var html = '<form class="admin-form" data-form="partner" data-id="' + esc(id || '') + '">' +
+        '<div class="form-row">' +
+          '<label class="field"><span>파트너명 *</span><input name="name" type="text" required value="' + esc(p.name) + '" placeholder="예: 아틀리에 르네"></label>' +
+          '<label class="field"><span>검증 연도</span><input name="since" type="text" value="' + esc(p.since || '') + '" placeholder="예: 2024"></label>' +
+        '</div>' +
+        '<div class="form-row">' +
+          '<label class="field"><span>전문 업종 *</span><select name="industryId" required>' + indOpts + '</select></label>' +
+          '<label class="field"><span>제공 서비스 *</span><select name="service" required>' + svcOpts + '</select></label>' +
+        '</div>' +
+        '<label class="field"><span>한 줄 소개 *</span><input name="summary" type="text" required value="' + esc(p.summary) + '" placeholder="예: 청담·성수권 하이엔드 에스테틱 공간 설계 전문"></label>' +
+        '<label class="check"><input type="checkbox" name="active"' + (p.active !== false ? ' checked' : '') + '><span>공개 페이지에 노출</span></label>' +
+        '<div class="admin-form__foot">' +
+          '<button class="btn btn--quiet btn--small" type="button" data-action="modal-close">취소</button>' +
+          '<button class="btn btn--solid btn--small" type="submit">' + (isEdit ? '수정 저장' : '파트너 등록') + '</button>' +
+        '</div></form>';
+      openModal(isEdit ? '협업 파트너 수정' : '새 협업 파트너', html);
+    }
+
+    /* ---------- 업종 / 서비스 ---------- */
+    function renderIndustryAdmin() {
+      var el = $('#industryAdminList');
+      if (!db.industries.length) { el.innerHTML = '<div class="table-empty">등록된 업종이 없습니다.</div>'; return; }
+      el.innerHTML = db.industries.map(function (it) {
+        var thumb = it.image ? '<img class="card-row__thumb" src="' + esc(it.image) + '" alt="" loading="lazy">' : '';
+        return '<div class="card-row" data-id="' + esc(it.id) + '">' +
+          '<div class="card-row__left">' + thumb +
+            '<div><div class="card-row__title">' + esc(it.name) + ' <span class="small" style="font-family:var(--font-display);font-style:italic;">' + esc(it.enName || '') + '</span></div>' +
+            '<div class="card-row__meta">' + (it.active !== false ? '노출 중' : '숨김') + ' · ' + esc(it.id) + '</div>' +
+            (it.desc ? '<div class="card-row__desc">' + esc(it.desc) + '</div>' : '') +
+            '</div></div>' +
+          '<div class="card-row__actions">' +
+            '<button class="btn btn--quiet btn--small" type="button" data-action="industry-edit" data-id="' + esc(it.id) + '">수정</button>' +
+            '<button class="btn btn--danger btn--small" type="button" data-action="industry-delete" data-id="' + esc(it.id) + '">삭제</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    function openIndustryForm(id) {
+      var it = id ? industryById(id) : null;
+      var isEdit = !!it;
+      it = it || { name: '', enName: '', desc: '', image: '', active: true };
+      var html = '<form class="admin-form" data-form="industry" data-id="' + esc(id || '') + '">' +
+        '<div class="form-row">' +
+          '<label class="field"><span>업종명 *</span><input name="name" type="text" required value="' + esc(it.name) + '" placeholder="예: 두피관리"></label>' +
+          '<label class="field"><span>영문명</span><input name="enName" type="text" value="' + esc(it.enName || '') + '" placeholder="예: Scalp Care"></label>' +
+        '</div>' +
+        '<label class="field"><span>한 줄 소개 *</span><input name="desc" type="text" required value="' + esc(it.desc || '') + '" placeholder="예: 두피 진단과 홈케어 연계 리추얼을 설계합니다."></label>' +
+        '<label class="field"><span>대표 이미지</span>' + imageSelectHTML(it.image || '') + '</label>' +
+        '<label class="check"><input type="checkbox" name="active"' + (it.active !== false ? ' checked' : '') + '><span>공개 페이지에 노출 (필터 탭·소개 카드·상담 폼에 반영)</span></label>' +
+        '<div class="admin-form__foot">' +
+          '<button class="btn btn--quiet btn--small" type="button" data-action="modal-close">취소</button>' +
+          '<button class="btn btn--solid btn--small" type="submit">' + (isEdit ? '수정 저장' : '업종 추가') + '</button>' +
+        '</div></form>';
+      openModal(isEdit ? '업종 수정' : '새 업종 추가', html);
+    }
+    function renderServiceAdmin() {
+      var el = $('#serviceAdminList');
+      var list = db.services.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      if (!list.length) { el.innerHTML = '<div class="table-empty">등록된 서비스가 없습니다.</div>'; return; }
+      el.innerHTML = list.map(function (s) {
+        return '<div class="card-row" data-id="' + esc(s.id) + '">' +
+          '<div><div class="card-row__title"><span class="small" style="font-family:var(--font-display);font-style:italic;margin-right:8px;">' + String(s.order || 0).padStart(2, '0') + '</span>' + esc(s.name) + '</div>' +
+          '<div class="card-row__desc">' + esc(s.desc || '') + '</div></div>' +
+          '<div class="card-row__actions">' +
+            '<button class="btn btn--quiet btn--small" type="button" data-action="service-edit" data-id="' + esc(s.id) + '">수정</button>' +
+            '<button class="btn btn--danger btn--small" type="button" data-action="service-delete" data-id="' + esc(s.id) + '">삭제</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    function openServiceForm(id) {
+      var s = id ? db.services.filter(function (x) { return x.id === id; })[0] : null;
+      var isEdit = !!s;
+      s = s || { name: '', desc: '', order: db.services.length + 1 };
+      var html = '<form class="admin-form" data-form="service" data-id="' + esc(id || '') + '">' +
+        '<div class="form-row">' +
+          '<label class="field"><span>서비스명 *</span><input name="name" type="text" required value="' + esc(s.name) + '" placeholder="예: 뷰티프랜차이즈"></label>' +
+          '<label class="field"><span>순서</span><input name="order" type="number" min="1" value="' + esc(String(s.order || 1)) + '"></label>' +
+        '</div>' +
+        '<label class="field"><span>한 줄 설명 *</span><input name="desc" type="text" required value="' + esc(s.desc || '') + '" placeholder="공개 페이지 서비스 목록에 보여질 설명"></label>' +
+        '<div class="admin-form__foot">' +
+          '<button class="btn btn--quiet btn--small" type="button" data-action="modal-close">취소</button>' +
+          '<button class="btn btn--solid btn--small" type="submit">' + (isEdit ? '수정 저장' : '서비스 추가') + '</button>' +
+        '</div></form>';
+      openModal(isEdit ? '서비스 수정' : '새 서비스 추가', html);
+    }
+
+    /* ---------- 팝업 ---------- */
+    function renderPopupAdmin() {
+      var el = $('#popupAdminList');
+      if (!db.popups.length) { el.innerHTML = '<div class="table-empty">등록된 팝업이 없습니다. ‘+ 새 팝업’으로 만들어 보세요.</div>'; return; }
+      el.innerHTML = db.popups.map(function (p) {
+        var on = p.enabled && isPopupActive(p);
+        return '<div class="card-row" data-id="' + esc(p.id) + '">' +
+          '<div>' +
+            '<div class="card-row__title">' + esc(p.title) + '</div>' +
+            '<div class="card-row__meta"><b>' + (on ? '노출 중' : (p.enabled ? '기간 외' : 'OFF')) + '</b> · ' + esc(NBN.dateDot(p.startDate)) + ' — ' + esc(NBN.dateDot(p.endDate)) + ' · 링크: ' + esc(p.linkUrl || '#contact') + '</div>' +
+            (p.body ? '<div class="card-row__desc">' + esc(p.body) + '</div>' : '') +
+          '</div>' +
+          '<div class="card-row__actions">' +
+            '<label class="switch" title="팝업 ON/OFF"><input type="checkbox" data-action="popup-enabled" data-id="' + esc(p.id) + '"' + (p.enabled ? ' checked' : '') + '><span class="switch__track"></span><span>' + (p.enabled ? 'ON' : 'OFF') + '</span></label>' +
+            '<button class="btn btn--quiet btn--small" type="button" data-action="popup-edit" data-id="' + esc(p.id) + '">수정</button>' +
+            '<button class="btn btn--danger btn--small" type="button" data-action="popup-delete" data-id="' + esc(p.id) + '">삭제</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    function openPopupForm(id) {
+      var p = id ? db.popups.filter(function (x) { return x.id === id; })[0] : null;
+      var isEdit = !!p;
+      var today = NBN.todayLocal();
+      p = p || { enabled: true, title: '', body: '', startDate: today, endDate: today, linkUrl: '#contact' };
+      var html = '<form class="admin-form" data-form="popup" data-id="' + esc(id || '') + '">' +
+        '<label class="field"><span>제목 *</span><input name="title" type="text" required value="' + esc(p.title) + '" placeholder="예: 2027 상반기 무료 30분 비즈니스 진단 예약"></label>' +
+        '<label class="field"><span>본문 *</span><textarea name="body" rows="4" required placeholder="팝업에 보여질 내용">' + esc(p.body) + '</textarea></label>' +
+        '<div class="form-row">' +
+          '<label class="field"><span>시작일 *</span><input name="startDate" type="date" required value="' + esc(NBN.dateOnly(p.startDate)) + '"></label>' +
+          '<label class="field"><span>종료일 *</span><input name="endDate" type="date" required value="' + esc(NBN.dateOnly(p.endDate)) + '"></label>' +
+        '</div>' +
+        '<label class="field"><span>이동 링크</span><input name="linkUrl" type="text" value="' + esc(p.linkUrl || '') + '" placeholder="예: #contact 또는 https://..."></label>' +
+        '<label class="check"><input type="checkbox" name="enabled"' + (p.enabled ? ' checked' : '') + '><span>팝업 ON (기간 내 공개 페이지에 노출)</span></label>' +
+        '<div class="admin-form__foot">' +
+          '<button class="btn btn--quiet btn--small" type="button" data-action="modal-close">취소</button>' +
+          '<button class="btn btn--solid btn--small" type="submit">' + (isEdit ? '수정 저장' : '팝업 등록') + '</button>' +
+        '</div></form>';
+      openModal(isEdit ? '팝업 수정' : '새 팝업', html);
+    }
+
+    /* ---------- 모달 ---------- */
+    var lastModalTrigger = null;
+    function adminFocusables() {
+      return $$('#adminModalLayer .admin-modal button, #adminModalLayer .admin-modal [href], #adminModalLayer .admin-modal input:not([type=hidden]), #adminModalLayer .admin-modal select, #adminModalLayer .admin-modal textarea, #adminModalLayer .admin-modal [tabindex]:not([tabindex="-1"])').filter(function (el) { return !el.disabled && el.getClientRects().length > 0; });
+    }
+    function openModal(title, html) {
+      if ($('#adminModalLayer').hidden) lastModalTrigger = document.activeElement;
+      $('#adminModalTitle').textContent = title;
+      $('#adminModalBody').innerHTML = html;
+      $('#adminModalLayer').hidden = false;
+      document.body.style.overflow = 'hidden';
+      $('#adminModalClose').focus();
+    }
+    function closeModal() {
+      if ($('#adminModalLayer').hidden) return;
+      $('#adminModalLayer').hidden = true;
+      $('#adminModalBody').innerHTML = '';
+      document.body.style.overflow = '';
+      var t = lastModalTrigger;
+      lastModalTrigger = null;
+      if (t && t !== document.body && document.contains(t) && t.focus) t.focus({ preventScroll: true });
+    }
+    $('#adminModalClose').addEventListener('click', function () { closeModal(); });
+    $('#adminModalLayer').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if ($('#adminModalLayer').hidden) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key === 'Tab') {
+        var f = adminFocusables();
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* ---------- 폼 제출 ---------- */
+    $('#adminModalBody').addEventListener('submit', function (e) {
+      var form = e.target.closest('form[data-form]');
+      if (!form) return;
+      e.preventDefault();
+      var kind = form.getAttribute('data-form');
+      var id = form.getAttribute('data-id');
+      var fd = new FormData(form);
+
+      // 공백만 입력한 필수값·중복·날짜 순서 검증 (P1-03, P1-10)
+      if (kind === 'post' && !requireTrim(form, ['title', 'content'])) return;
+      if (kind === 'partner' && !requireTrim(form, ['name', 'summary'])) return;
+      if (kind === 'industry' && !requireTrim(form, ['name', 'desc'])) return;
+      if (kind === 'service' && !requireTrim(form, ['name', 'desc'])) return;
+      if (kind === 'popup' && !requireTrim(form, ['title', 'body', 'startDate', 'endDate'])) return;
+      if (kind === 'popup') {
+        var sd0 = String(fd.get('startDate') || ''), ed0 = String(fd.get('endDate') || '');
+        if (sd0 && ed0 && ed0 < sd0) { flagInvalid(form.elements['endDate'], '종료일은 시작일보다 빠를 수 없습니다.'); return; }
+      }
+      if (kind === 'industry') {
+        var iname = String(fd.get('name') || '').trim();
+        if (db.industries.some(function (x) { return x.id !== id && x.name === iname; })) { flagInvalid(form.elements['name'], '이미 같은 이름의 업종이 있습니다.'); return; }
+      }
+      if (kind === 'service') {
+        var sname = String(fd.get('name') || '').trim();
+        if (db.services.some(function (x) { return x.id !== id && x.name === sname; })) { flagInvalid(form.elements['name'], '이미 같은 이름의 서비스가 있습니다.'); return; }
+      }
+      if (kind === 'partner') {
+        var pname = String(fd.get('name') || '').trim();
+        if (db.partners.some(function (x) { return x.id !== id && x.name === pname; })) { flagInvalid(form.elements['name'], '이미 같은 이름의 파트너가 있습니다.'); return; }
+      }
+
+      if (kind === 'post') {
+        var tags = String(fd.get('tags') || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+        var rec = {
+          category: String(fd.get('category') || '포트폴리오'),
+          title: String(fd.get('title') || '').trim(),
+          summary: String(fd.get('summary') || '').trim(),
+          content: String(fd.get('content') || '').trim(),
+          tags: tags,
+          industryId: String(fd.get('industryId') || ''),
+          image: String(fd.get('image') || '')
+        };
+        if (id) {
+          var ex = db.posts.filter(function (x) { return x.id === id; })[0];
+          if (ex) { Object.keys(rec).forEach(function (k) { ex[k] = rec[k]; }); ex.updatedAt = new Date().toISOString(); }
+        } else {
+          rec.id = NBN.uid('post');
+          rec.createdAt = new Date().toISOString();
+          db.posts.unshift(rec);
+        }
+        if (!persist()) return; renderAll(); closeModal(); toast(id ? '게시글을 수정했습니다. 공개 페이지에 반영됩니다.' : '게시글을 등록했습니다. 공개 페이지에 반영됩니다.');
+      } else if (kind === 'partner') {
+        var p = {
+          name: String(fd.get('name') || '').trim(),
+          industryId: String(fd.get('industryId') || ''),
+          service: String(fd.get('service') || ''),
+          summary: String(fd.get('summary') || '').trim(),
+          since: String(fd.get('since') || '').trim(),
+          active: !!fd.get('active')
+        };
+        if (id) {
+          var pex = db.partners.filter(function (x) { return x.id === id; })[0];
+          if (pex) Object.keys(p).forEach(function (k) { pex[k] = p[k]; });
+        } else { p.id = NBN.uid('prt'); db.partners.unshift(p); }
+        if (!persist()) return; renderAll(); closeModal(); toast(id ? '파트너를 수정했습니다.' : '파트너를 추가했습니다. 공개 페이지에 반영됩니다.');
+      } else if (kind === 'industry') {
+        var it = {
+          name: String(fd.get('name') || '').trim(),
+          enName: String(fd.get('enName') || '').trim(),
+          desc: String(fd.get('desc') || '').trim(),
+          image: String(fd.get('image') || ''),
+          active: !!fd.get('active')
+        };
+        if (id) {
+          var iex = industryById(id);
+          if (iex) Object.keys(it).forEach(function (k) { iex[k] = it[k]; });
+        } else { it.id = NBN.uid('ind'); db.industries.push(it); }
+        if (!persist()) return; renderAll(); closeModal(); toast(id ? '업종을 수정했습니다.' : '업종을 추가했습니다. 공개 페이지 필터·카드·상담 폼에 반영됩니다.');
+      } else if (kind === 'service') {
+        var s = {
+          name: String(fd.get('name') || '').trim(),
+          desc: String(fd.get('desc') || '').trim(),
+          order: parseInt(fd.get('order'), 10) || (db.services.length + 1)
+        };
+        if (id) {
+          var sex = db.services.filter(function (x) { return x.id === id; })[0];
+          if (sex) {
+            var oldName = sex.name;
+            Object.keys(s).forEach(function (k) { sex[k] = s[k]; });
+            // 서비스명 변경 시 파트너·상담·게시글 태그의 연결 문자열을 함께 갱신 (P1-05 대응)
+            if (oldName !== s.name) {
+              db.partners.forEach(function (x) { if (x.service === oldName) x.service = s.name; });
+              db.inquiries.forEach(function (x) { if (x.service === oldName) x.service = s.name; });
+              db.posts.forEach(function (x) { if (x.tags) x.tags = x.tags.map(function (t) { return t === oldName ? s.name : t; }); });
+            }
+          }
+        } else { s.id = NBN.uid('srv'); db.services.push(s); }
+        if (!persist()) return; renderAll(); closeModal(); toast(id ? '서비스를 수정했습니다.' : '서비스를 추가했습니다.');
+      } else if (kind === 'popup') {
+        var pop = {
+          enabled: !!fd.get('enabled'),
+          title: String(fd.get('title') || '').trim(),
+          body: String(fd.get('body') || '').trim(),
+          startDate: String(fd.get('startDate') || ''),
+          endDate: String(fd.get('endDate') || ''),
+          linkUrl: NBN.safeUrl(String(fd.get('linkUrl') || '#contact').trim(), '#contact')
+        };
+        if (id) {
+          var popex = db.popups.filter(function (x) { return x.id === id; })[0];
+          if (popex) Object.keys(pop).forEach(function (k) { popex[k] = pop[k]; });
+        } else { pop.id = NBN.uid('pop'); db.popups.unshift(pop); }
+        if (!persist()) return; renderAll(); closeModal(); toast(id ? '팝업을 수정했습니다. 공개 페이지에 반영됩니다.' : '팝업을 등록했습니다.');
+      }
+    });
+
+    /* ---------- 클릭 액션 ---------- */
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-action]');
+      if (!t) return;
+      var action = t.getAttribute('data-action');
+      var id = t.getAttribute('data-id') || '';
+      if (action === 'modal-close') { closeModal(); return; }
+      if (action === 'post-new') { openPostForm(''); return; }
+      if (action === 'post-edit') { openPostForm(id); return; }
+      if (action === 'post-delete') {
+        var pdel = db.posts.filter(function (x) { return x.id === id; })[0];
+        if (!pdel || !window.confirm('게시글 「' + pdel.title + '」을(를) 삭제할까요? 공개 페이지에서도 사라집니다.')) return;
+        db.posts = db.posts.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('게시글을 삭제했습니다.');
+        return;
+      }
+      if (action === 'partner-new') { openPartnerForm(''); return; }
+      if (action === 'partner-edit') { openPartnerForm(id); return; }
+      if (action === 'partner-delete') {
+        var prdel = db.partners.filter(function (x) { return x.id === id; })[0];
+        if (!prdel || !window.confirm('파트너 「' + prdel.name + '」을(를) 삭제할까요? 공개 페이지에서도 사라집니다.')) return;
+        db.partners = db.partners.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('파트너를 삭제했습니다.');
+        return;
+      }
+      if (action === 'industry-new') { openIndustryForm(''); return; }
+      if (action === 'industry-edit') { openIndustryForm(id); return; }
+      if (action === 'industry-delete') {
+        var inddel = industryById(id);
+        if (!inddel) return;
+        var refP = db.partners.filter(function (x) { return x.industryId === id; }).length;
+        var refB = db.posts.filter(function (x) { return x.industryId === id; }).length;
+        if (refP || refB) {
+          toast('연결된 파트너 ' + refP + '개·게시글 ' + refB + '개가 있어 삭제할 수 없습니다. 먼저 재지정하거나 노출을 꺼 주세요.');
+          return;
+        }
+        if (!window.confirm('업종 「' + inddel.name + '」을(를) 삭제할까요? 공개 페이지 필터·카드·상담 폼에서 사라집니다.')) return;
+        db.industries = db.industries.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('업종을 삭제했습니다.');
+        return;
+      }
+      if (action === 'service-new') { openServiceForm(''); return; }
+      if (action === 'service-edit') { openServiceForm(id); return; }
+      if (action === 'service-delete') {
+        var svdel = db.services.filter(function (x) { return x.id === id; })[0];
+        if (!svdel) return;
+        var refS = db.partners.filter(function (x) { return x.service === svdel.name; }).length;
+        if (refS) {
+          toast('이 서비스에 연결된 파트너가 ' + refS + '곳 있어 삭제할 수 없습니다. 먼저 파트너의 제공 서비스를 바꿔 주세요.');
+          return;
+        }
+        if (!window.confirm('서비스 「' + svdel.name + '」을(를) 삭제할까요? 공개 페이지 서비스 목록·상담 폼에서 사라집니다.')) return;
+        db.services = db.services.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('서비스를 삭제했습니다.');
+        return;
+      }
+      if (action === 'popup-new') { openPopupForm(''); return; }
+      if (action === 'popup-edit') { openPopupForm(id); return; }
+      if (action === 'popup-delete') {
+        var popdel = db.popups.filter(function (x) { return x.id === id; })[0];
+        if (!popdel || !window.confirm('팝업 「' + popdel.title + '」을(를) 삭제할까요?')) return;
+        db.popups = db.popups.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('팝업을 삭제했습니다.');
+        return;
+      }
+      if (action === 'inquiry-view') { openInquiryDetail(id); return; }
+      if (action === 'inquiry-delete') {
+        var inqdel = db.inquiries.filter(function (x) { return x.id === id; })[0];
+        if (!inqdel || !window.confirm('「' + inqdel.name + '」 님의 상담 신청을 삭제할까요?')) return;
+        db.inquiries = db.inquiries.filter(function (x) { return x.id !== id; });
+        if (!persist()) return; renderAll(); toast('상담 신청을 삭제했습니다.');
+        return;
+      }
+    });
+
+    /* ---------- 상태/토글 변경 ---------- */
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      var action = t.getAttribute && t.getAttribute('data-action');
+      if (!action) return;
+      var id = t.getAttribute('data-id');
+      if (action === 'inquiry-status') {
+        var inq = db.inquiries.filter(function (x) { return x.id === id; })[0];
+        if (inq) { inq.status = t.value; if (!persist()) return; renderAll(); toast('상태를 ‘' + t.value + '’(으)로 바꿨습니다.'); }
+      } else if (action === 'partner-active') {
+        var prt = db.partners.filter(function (x) { return x.id === id; })[0];
+        if (prt) { prt.active = t.checked; if (!persist()) return; renderAll(); toast(t.checked ? '파트너를 공개 페이지에 노출합니다.' : '파트너를 공개 페이지에서 숨겼습니다.'); }
+      } else if (action === 'popup-enabled') {
+        var pop = db.popups.filter(function (x) { return x.id === id; })[0];
+        if (pop) { pop.enabled = t.checked; if (!persist()) return; renderAll(); toast(t.checked ? '팝업 ON — 공개 페이지에 바로 반영됩니다.' : '팝업 OFF — 공개 페이지에서 숨겨집니다.'); }
+      }
+    });
+
+    /* ---------- 초기화 ---------- */
+    function doReset() {
+      if (window.confirm('샘플 데이터로 초기화할까요? 지금까지 이 브라우저에 저장한 관리자 변경(상담·게시글·파트너·업종·팝업)이 모두 사라집니다.')) {
+        db = NBN.reset();
+        persist(); renderAll(); switchView('dashboard');
+        toast('샘플 데이터로 초기화했습니다.');
+      }
+    }
+    $('#resetBtn').addEventListener('click', doReset);
+    $('#resetBtnTop').addEventListener('click', doReset);
+
+    /* ---------- 공개 탭 변경 감지 ---------- */
+    window.addEventListener('storage', function (e) { if (e.key === NBN.KEY) { db = NBN.load(); renderAll(); } });
+    window.addEventListener('focus', function () { db = NBN.load(); renderAll(); });
+
+    /* ---------- 렌더 ---------- */
+    function renderAll() {
+      renderDashboard();
+      renderInquiries();
+      renderPostAdmin();
+      renderPartnerAdmin();
+      renderIndustryAdmin();
+      renderServiceAdmin();
+      renderPopupAdmin();
+    }
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
